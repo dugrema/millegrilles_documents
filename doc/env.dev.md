@@ -17,6 +17,7 @@ Il est aussi possible de les exposer avec la commande :
 CAFILE=/var/opt/millegrilles/configuration/pki.millegrille.cert
 CERTFILE=/var/opt/millegrilles/secrets/pki.documents_backend.cert
 KEYFILE=/var/opt/millegrilles/secrets/pki.documents_backend.cle
+X25519KEYFILE=/var/opt/millegrilles/secrets/documents_backend.xkey.pem
 MG_MONGO_HOST=localhost
 MG_MQ_HOST=localhost
 MG_REDIS_URL=rediss://client_rust@localhost:6379#insecure
