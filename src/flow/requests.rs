@@ -246,12 +246,13 @@ async fn get_group_keys<M>(
         .blocking(false)
         .build();
 
+    // structfix D-033: RequeteDechiffrage unifie — `cle_ids` → `keyIds`
+    // (valeurs legacy V1 conservees, DB doc §8/A1); champs `liste_hachage_bytes`
+    // et `inclure_signature` supprimes (obsolete).
     let requete_cles = RequeteDechiffrage {
         domaine: DOMAINE_NOM.to_string(),
-        liste_hachage_bytes: None,
-        cle_ids: Some(cle_ids),
+        key_ids: Some(cle_ids),
         certificat_rechiffrage: Some(certificat_client),
-        inclure_signature: None,
     };
 
     // The answer is relayed by the keymaster directly to the client
