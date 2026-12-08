@@ -16,7 +16,7 @@ use millegrilles_common_rust::mongodb::options::Hint;
 use millegrilles_common_rust::serde::{Deserialize, Serialize};
 use millegrilles_common_rust::serde_json;
 use millegrilles_common_rust::tokio_stream::StreamExt;
-use millegrilles_common_rust::tracing::{debug, error, info};
+use millegrilles_common_rust::tracing::{debug, error, info, warn};
 use millegrilles_common_rust::v3::facades::message_inbound::MessageValidated;
 use millegrilles_common_rust::v3::facades::message_outbound::MessageOutboundFacade;
 use millegrilles_common_rust::v3::models::ErrorMessage;
@@ -187,6 +187,16 @@ async fn get_group_keys<M>(
         None => return outbound.respond(wrapper.delivery_info, ErrorMessage::err("Missing user_id from certificate")).await
     };
     let certificat_client = wrapper.certificate.chaine_pem()?;
+
+    // structfix fail-fast (equivalent cote client de la gate WS-2 / D-029): le
+    // certificat du client doit porter l'extension X-Key — KeyMaster (mode
+    // V2-only) repond 401 (KeyDecryptionRefused) sinon. Rejeter localement avec
+    // 401 au lieu de relayer la requete dechiffrage (pas de round-trip inutile,
+    // message identique a la gate KeyMaster).
+    if wrapper.certificate.get_x_key()?.is_none() {
+        warn!("get_group_keys: certificat client sans extension X-Key — rejection 401");
+        return outbound.respond(wrapper.delivery_info, ErrorMessage::err_code(401, "Access denied: X-Key required")).await;
+    }
 
     let filtre = doc! {
         "user_id": &user_id,
